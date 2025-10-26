@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz: Linguagem Jornalística vs Científica</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Variáveis de Cores Temáticas */
+        :root {
+            --cor-fundo: #eef1f5;
+            --cor-primaria: #2c3e50; /* Azul escuro/Chumbo */
+            --cor-secundaria: #3498db; /* Azul vibrante */
+            --cor-jornal: #e74c3c; /* Vermelho Notícia */
+            --cor-ciencia: #27ae60; /* Verde Pesquisa */
+            --cor-acerto: #2ecc71;
+            --cor-erro: #e74c3c;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--cor-fundo);
+            color: var(--cor-primaria);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        h1 {
+            font-family: 'Poppins', sans-serif;
+            color: var(--cor-primaria);
+            margin-bottom: 30px;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        #game-container {
+            background-color: #ffffff;
+            width: 100%;
+            max-width: 650px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            padding: 40px;
+            transition: all 0.3s ease;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        /* --- Tela Inicial/Fim --- */
+        #start-screen {
+            text-align: center;
+        }
+
+        #start-screen p {
+            font-size: 1.1rem;
+            margin-bottom: 25px;
+            color: #7f8c8d;
+        }
+
+        #btn-start {
+            background-color: var(--cor-secundaria);
+            color: white;
+            font-size: 1.4rem;
+            font-weight: 600;
+            padding: 15px 40px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.1s;
+            box-shadow: 0 4px 0 rgba(0, 0, 0, 0.2);
+        }
+
+        #btn-start:hover {
+            background-color: #2980b9;
+        }
+        #btn-start:active {
+            transform: translateY(4px);
+            box-shadow: 0 0 0 rgba(0, 0, 0, 0.2);
+        }
+
+        /* --- Jogo --- */
+        #placar {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--cor-secundaria);
+            text-align: right;
+            margin-bottom: 15px;
+        }
+
+        #frase-box {
+            background-color: #f7f9fb;
+            border-left: 5px solid var(--cor-secundaria);
+            border-radius: 8px;
+            padding: 30px;
+            min-height: 120px;
+            display: flex;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        #frase-texto {
+            /* Fonte de leitura clara para o conteúdo */
+            font-family: 'Merriweather', serif;
+            font-size: 1.5rem;
+            line-height: 1.7;
+            font-weight: 400;
+            text-align: left;
+            width: 100%;
+        }
+
+        #botoes-container {
+            display: flex;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .btn-resposta {
+            flex-grow: 1;
+            font-size: 1.2rem;
+            font-weight: 600;
+            padding: 20px 10px;
+            border: none;
+            border-radius: 10px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 3px 0 rgba(0, 0, 0, 0.15);
+        }
+
+        /* Cores específicas dos botões */
+        #btn-jornalistico {
+            background-color: var(--cor-jornal);
+        }
+        #btn-jornalistico:hover {
+            background-color: #c0392b;
+        }
+
+        #btn-cientifico {
+            background-color: var(--cor-ciencia);
+        }
+        #btn-cientifico:hover {
+            background-color: #219d54;
+        }
+
+        .btn-resposta:active {
+            transform: translateY(3px);
+            box-shadow: none;
+        }
+        
+        .btn-resposta:disabled {
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        /* --- Classes de Feedback (Resposta) --- */
+        .correto {
+            background-color: var(--cor-acerto) !important;
+            box-shadow: 0 3px 0 #1e8449 !important;
+        }
+
+        .incorreto {
+            background-color: var(--cor-erro) !important;
+            box-shadow: 0 3px 0 #922b21 !important;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Qual a Linguagem? Jornalístico ou Científico?</h1>
+
+    <div id="game-container">
+        
+        <div id="start-screen">
+            <p>Seu desafio: Identifique a natureza da frase. Boa sorte!</p>
+            <button id="btn-start">Iniciar Desafio</button>
+        </div>
+
+        <div id="game-screen" class="hidden">
+            
+            <div id="placar">
+                Pontos: <span id="pontos">0</span>
+            </div>
+            
+            <div id="frase-box">
+                <p id="frase-texto">Carregando pergunta...</p>
+            </div>
+            
+            <div id="botoes-container">
+                <button class="btn-resposta" id="btn-jornalistico">📰 LINGUAGEM JORNALÍSTICA</button>
+                <button class="btn-resposta" id="btn-cientifico">🔬 LINGUAGEM CIENTÍFICA</button>
+            </div>
+
+        </div>
+
+    </div>
+
+    <script>
+        // --- 1. Banco de Perguntas ---
+        const perguntas = [
+            { frase: "O preço da gasolina aumentou 5% nesta segunda-feira.", tipo: "jornalistico" },
+            { frase: "A análise morfológica revelou uma estrutura celular atípica.", tipo: "cientifico" },
+            { frase: "Chuvas fortes causam alagamentos e transtornos na zona sul.", tipo: "jornalistico" },
+            { frase: "O experimento validou a hipótese com um intervalo de confiança de 95%.", tipo: "cientifico" },
+            { frase: "Time local vence o campeonato em jogo emocionante no Maracanã.", tipo: "jornalistico" },
+            { frase: "Observou-se uma correlação estatisticamente significativa entre as duas variáveis.", tipo: "cientifico" },
+            { frase: "Polícia investiga novo caso de furto no centro da cidade.", tipo: "jornalistico" },
+            { frase: "A substância demonstrou propriedades catalisadoras em ambiente controlado.", tipo: "cientifico" },
+            { frase: "Presidente assina novo decreto em cerimônia em Brasília.", tipo: "jornalistico" },
+            { frase: "A pesquisa utiliza uma metodologia de amostragem aleatória estratificada.", tipo: "cientifico" }
+        ];
+
+        // --- 2. Referências aos Elementos do HTML ---
+        const startScreen = document.getElementById('start-screen');
+        const gameScreen = document.getElementById('game-screen');
+        const btnStart = document.getElementById('btn-start');
+        const fraseTexto = document.getElementById('frase-texto');
+        const btnJornalistico = document.getElementById('btn-jornalistico');
+        const btnCientifico = document.getElementById('btn-cientifico');
+        const pontosSpan = document.getElementById('pontos');
+
+        // --- 3. Variáveis do Jogo ---
+        let pontuacao = 0;
+        let indicePerguntaAtual = 0;
+        let perguntasEmbaralhadas = [];
+
+        // --- 4. Funções do Jogo ---
+
+        function embaralharPerguntas(array) {
+            const newArray = [...array]; 
+            for (let i = newArray.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+            }
+            return newArray;
+        }
+
+        function iniciarJogo() {
+            pontuacao = 0;
+            indicePerguntaAtual = 0;
+            pontosSpan.textContent = pontuacao;
+            
+            perguntasEmbaralhadas = embaralharPerguntas(perguntas);
+            
+            startScreen.classList.add('hidden');
+            gameScreen.classList.remove('hidden');
+            
+            mostrarProximaPergunta();
+        }
+
+        function mostrarProximaPergunta() {
+            resetarFeedbackBotoes();
+
+            if (indicePerguntaAtual < perguntasEmbaralhadas.length) {
+                fraseTexto.textContent = perguntasEmbaralhadas[indicePerguntaAtual].frase;
+            } else {
+                terminarJogo();
+            }
+        }
+
+        function verificarResposta(tipoEscolhido) {
+            const respostaCorreta = perguntasEmbaralhadas[indicePerguntaAtual].tipo;
+            const btnEscolhido = (tipoEscolhido === 'jornalistico') ? btnJornalistico : btnCientifico;
+            
+            btnJornalistico.disabled = true;
+            btnCientifico.disabled = true;
+
+            if (tipoEscolhido === respostaCorreta) {
+                // Acerto: Adiciona ponto e destaca botão correto
+                pontuacao++;
+                pontosSpan.textContent = pontuacao;
+                btnEscolhido.classList.add('correto');
+            } else {
+                // Erro: Destaca botão errado e mostra o correto
+                btnEscolhido.classList.add('incorreto');
+                if (respostaCorreta === 'jornalistico') {
+                    btnJornalistico.classList.add('correto');
+                } else {
+                    btnCientifico.classList.add('correto');
+                }
+            }
+
+            indicePerguntaAtual++;
+            // Espera 1.5s para o usuário ver o feedback antes de ir para a próxima pergunta
+            setTimeout(() => {
+                mostrarProximaPergunta();
+            }, 1500);
+        }
+
+        function terminarJogo() {
+            gameScreen.classList.add('hidden');
+            startScreen.classList.remove('hidden');
+            
+            // Mensagem final
+            startScreen.querySelector('p').textContent = `Fim de jogo! Você acertou ${pontuacao} de ${perguntas.length} questões. Tente bater seu recorde!`;
+            btnStart.textContent = "Jogar Novamente";
+        }
+
+        function resetarFeedbackBotoes() {
+            btnJornalistico.classList.remove('correto', 'incorreto');
+            btnCientifico.classList.remove('correto', 'incorreto');
+            
+            btnJornalistico.disabled = false;
+            btnCientifico.disabled = false;
+        }
+
+
+        // --- 5. "Escutadores" de Eventos ---
+        btnStart.addEventListener('click', iniciarJogo);
+        btnJornalistico.addEventListener('click', () => verificarResposta('jornalistico'));
+        btnCientifico.addEventListener('click', () => verificarResposta('cientifico'));
+    </script>
+</body>
+</html>
